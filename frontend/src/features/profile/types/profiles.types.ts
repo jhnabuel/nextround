@@ -1,6 +1,6 @@
 export type UserRole = "USER" | "ADMIN";
 
-export interface UserProfileResponse {
+export type UserProfileResponse = {
     id: string;
     email: string;
     firstName: string;
@@ -8,18 +8,16 @@ export interface UserProfileResponse {
     role: UserRole;
     createdAt: string;
     updatedAt: string;
-}
+};
 
-export interface UpdateProfileRequest {
-    firstName: string;
-    lastName: string;
-}
+// Derived directly from UserProfileResponse so fields stay in sync
+export type UpdateProfileRequest = Pick<UserProfileResponse, "firstName" | "lastName">;
 
-export interface ChangePasswordRequest {
+export type ChangePasswordRequest = {
     currentPassword: string;
     newPassword: string;
-}
+};
 
-export interface DeleteAccountRequest {
+export type DeleteAccountRequest = {
     password: string;
-}
+};
