@@ -1,6 +1,5 @@
 import { apiClient } from "../lib/apiClient";
 import type { UserProfileResponse,
-    UserRole,
     UpdateProfileRequest,
     ChangePasswordRequest,
     DeleteAccountRequest} from "../features/profile/types/profiles.types";
@@ -14,16 +13,16 @@ export const profileService = {
     },
 
     async updateProfile(payload: UpdateProfileRequest): Promise<UserProfileResponse> {
-        const { data } = await api.patch<UserProfileResponse>(PROFILE_BASE_URL, payload);
+        const { data } = await apiClient.patch<UserProfileResponse>(PROFILE_BASE_URL, payload);
         return data;
     },
 
     async changePassword(payload: ChangePasswordRequest): Promise<void> {
-        await api.patch<void>(`${PROFILE_BASE_URL}/password`, payload);
+        await apiClient.patch<void>(`${PROFILE_BASE_URL}/password`, payload);
     },
 
     async deleteAccount(payload: DeleteAccountRequest): Promise<void> {
-        await api.delete<void>(PROFILE_BASE_URL, { data: payload });
+        await apiClient.delete<void>(PROFILE_BASE_URL, { data: payload });
     },
 }
 
