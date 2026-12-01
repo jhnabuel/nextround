@@ -13,6 +13,7 @@ interface AuthState {
     logout: () => void;
     restoreSession: () => Promise<void>;
     fetchCurrentUser: () => Promise<void>;
+    updateUser: (fields: Partial<User>) => void;
 }
 
 const TOKEN_KEY = "token";
@@ -90,4 +91,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             set({ isLoading: false });
         }
     },
+
+    updateUser: (fields) =>
+        set((state) => ({
+            user: state.user ? { ...state.user, ...fields } : null,
+        })),
 }));
