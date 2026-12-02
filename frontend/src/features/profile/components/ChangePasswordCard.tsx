@@ -2,7 +2,15 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+    Card,
+    CardAction,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -39,28 +47,41 @@ export function ChangePasswordCard() {
     const inputType = showPasswords ? "text" : "password";
 
     return (
-        <Card>
-            <CardHeader className="flex flex-row items-start justify-between gap-4">
-                <div>
+        <form onSubmit={handleSubmit(onSubmit)}>
+            <Card>
+                <CardHeader>
                     <CardTitle>Change Password</CardTitle>
-                    <CardDescription>Choose a strong password you don't use elsewhere.</CardDescription>
-                </div>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowPasswords((prev) => !prev)}
-                >
-                    {showPasswords ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </Button>
-            </CardHeader>
+                    <CardDescription>
+                        Choose a strong password you don&apos;t use elsewhere.
+                    </CardDescription>
+                    <CardAction>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="gap-1.5"
+                            onClick={() => setShowPasswords((prev) => !prev)}
+                        >
+                            {showPasswords ? (
+                                <>
+                                    <EyeOff className="h-3.5 w-3.5" />
+                                    Hide
+                                </>
+                            ) : (
+                                <>
+                                    <Eye className="h-3.5 w-3.5" />
+                                    Show
+                                </>
+                            )}
+                        </Button>
+                    </CardAction>
+                </CardHeader>
 
-            <form onSubmit={handleSubmit(onSubmit)}>
                 <CardContent className="space-y-4">
                     {error && (
-                        <p className="text-sm text-destructive">
+                        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                             {getApiErrorMessage(error, "Failed to update password.")}
-                        </p>
+                        </div>
                     )}
 
                     <div className="space-y-2">
@@ -72,43 +93,54 @@ export function ChangePasswordCard() {
                             {...register("currentPassword")}
                         />
                         {errors.currentPassword && (
-                            <p className="text-sm text-destructive">{errors.currentPassword.message}</p>
+                            <p className="text-xs text-destructive">
+                                {errors.currentPassword.message}
+                            </p>
                         )}
                     </div>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="newPassword">New Password</Label>
-                        <Input
-                            id="newPassword"
-                            type={inputType}
-                            autoComplete="new-password"
-                            {...register("newPassword")}
-                        />
-                        {errors.newPassword && (
-                            <p className="text-sm text-destructive">{errors.newPassword.message}</p>
-                        )}
-                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="space-y-2">
+                            <Label htmlFor="newPassword">New Password</Label>
+                            <Input
+                                id="newPassword"
+                                type={inputType}
+                                autoComplete="new-password"
+                                {...register("newPassword")}
+                            />
+                            {errors.newPassword && (
+                                <p className="text-xs text-destructive">
+                                    {errors.newPassword.message}
+                                </p>
+                            )}
+                        </div>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                        <Input
-                            id="confirmPassword"
-                            type={inputType}
-                            autoComplete="new-password"
-                            {...register("confirmPassword")}
-                        />
-                        {errors.confirmPassword && (
-                            <p className="text-sm text-destructive">{errors.confirmPassword.message}</p>
-                        )}
+                        <div className="space-y-2">
+                            <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                            <Input
+                                id="confirmPassword"
+                                type={inputType}
+                                autoComplete="new-password"
+                                {...register("confirmPassword")}
+                            />
+                            {errors.confirmPassword && (
+                                <p className="text-xs text-destructive">
+                                    {errors.confirmPassword.message}
+                                </p>
+                            )}
+                        </div>
                     </div>
                 </CardContent>
 
-                <CardFooter className="border-t pt-4">
+                <CardFooter className="justify-between border-t">
+                    <p className="text-xs text-muted-foreground">
+                        Must be at least 8 characters.
+                    </p>
                     <Button type="submit" disabled={isPending}>
                         {isPending ? "Updating..." : "Update Password"}
                     </Button>
                 </CardFooter>
-            </form>
-        </Card>
+            </Card>
+        </form>
     );
 }

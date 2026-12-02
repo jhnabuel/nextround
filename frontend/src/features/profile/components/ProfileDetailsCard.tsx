@@ -1,6 +1,14 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+    Card,
+    CardAction,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -34,26 +42,34 @@ export function ProfileDetailsCard({ profile }: ProfileDetailsCardProps) {
     };
 
     return (
-        <Card>
-            <CardHeader className="flex flex-row items-start justify-between gap-4">
-                <div>
+        <form onSubmit={handleSubmit(onSubmit)}>
+            <Card>
+                <CardHeader>
                     <CardTitle>Profile Details</CardTitle>
                     <CardDescription>Update your personal information.</CardDescription>
-                </div>
-                <Badge variant="secondary">{profile.role}</Badge>
-            </CardHeader>
+                    <CardAction>
+                        <Badge variant="secondary">{profile.role}</Badge>
+                    </CardAction>
+                </CardHeader>
 
-            <form onSubmit={handleSubmit(onSubmit)}>
                 <CardContent className="space-y-4">
                     {error && (
-                        <p className="text-sm text-destructive">
+                        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                             {getApiErrorMessage(error, "Failed to update profile.")}
-                        </p>
+                        </div>
                     )}
 
                     <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
-                        <Input id="email" value={profile.email} disabled className="bg-muted" />
+                        <Input
+                            id="email"
+                            value={profile.email}
+                            disabled
+                            className="bg-muted/60 text-muted-foreground"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                            Email address cannot be changed.
+                        </p>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -61,7 +77,7 @@ export function ProfileDetailsCard({ profile }: ProfileDetailsCardProps) {
                             <Label htmlFor="firstName">First Name</Label>
                             <Input id="firstName" {...register("firstName")} />
                             {errors.firstName && (
-                                <p className="text-sm text-destructive">{errors.firstName.message}</p>
+                                <p className="text-xs text-destructive">{errors.firstName.message}</p>
                             )}
                         </div>
 
@@ -69,18 +85,21 @@ export function ProfileDetailsCard({ profile }: ProfileDetailsCardProps) {
                             <Label htmlFor="lastName">Last Name</Label>
                             <Input id="lastName" {...register("lastName")} />
                             {errors.lastName && (
-                                <p className="text-sm text-destructive">{errors.lastName.message}</p>
+                                <p className="text-xs text-destructive">{errors.lastName.message}</p>
                             )}
                         </div>
                     </div>
                 </CardContent>
 
-                <CardFooter className="border-t pt-4">
+                <CardFooter className="justify-between border-t">
+                    <p className="text-xs text-muted-foreground">
+                        {isDirty ? "You have unsaved changes." : "All changes saved."}
+                    </p>
                     <Button type="submit" disabled={!isDirty || isPending}>
                         {isPending ? "Saving..." : "Save Changes"}
                     </Button>
                 </CardFooter>
-            </form>
-        </Card>
+            </Card>
+        </form>
     );
 }

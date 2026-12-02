@@ -46,57 +46,77 @@ export function DeleteAccountCard() {
     };
 
     return (
-        <Card className="border-destructive/50">
-            <CardHeader>
+        <Card className="border-destructive/40">
+            <CardHeader className="space-y-1">
                 <CardTitle className="text-destructive">Danger Zone</CardTitle>
                 <CardDescription>
-                    Permanently delete your account along with all saved companies and job applications. This action cannot be undone.
+                    Irreversible actions that permanently affect your account.
                 </CardDescription>
             </CardHeader>
 
             <CardContent>
-                <AlertDialog open={open} onOpenChange={handleOpenChange}>
-                    <AlertDialogTrigger render={<Button variant="destructive" />}>
-                        Delete Account
-                    </AlertDialogTrigger>
+                <div className="flex flex-col gap-4 rounded-lg border border-destructive/20 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-1">
+                        <p className="text-sm font-medium">Delete Account</p>
+                        <p className="text-xs text-muted-foreground">
+                            Permanently remove your account, saved companies, and job applications.
+                        </p>
+                    </div>
 
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Delete your account?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Enter your current password to permanently erase your account and all linked data.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
+                    <AlertDialog open={open} onOpenChange={handleOpenChange}>
+                        <AlertDialogTrigger
+                            render={<Button variant="destructive" className="shrink-0" />}
+                        >
+                            Delete Account
+                        </AlertDialogTrigger>
 
-                        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                            {error && (
-                                <p className="text-sm text-destructive">
-                                    {getApiErrorMessage(error, "Incorrect password.")}
-                                </p>
-                            )}
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Enter your current password to permanently erase your account and
+                                    all linked data. This cannot be undone.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
 
-                            <div className="space-y-2">
-                                <Label htmlFor="deletePassword">Current Password</Label>
-                                <Input
-                                    id="deletePassword"
-                                    type="password"
-                                    autoComplete="current-password"
-                                    {...register("password")}
-                                />
-                                {errors.password && (
-                                    <p className="text-sm text-destructive">{errors.password.message}</p>
+                            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                                {error && (
+                                    <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                                        {getApiErrorMessage(error, "Incorrect password.")}
+                                    </div>
                                 )}
-                            </div>
 
-                            <AlertDialogFooter>
-                                <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
-                                <Button type="submit" variant="destructive" disabled={isPending}>
-                                    {isPending ? "Deleting..." : "Confirm Deletion"}
-                                </Button>
-                            </AlertDialogFooter>
-                        </form>
-                    </AlertDialogContent>
-                </AlertDialog>
+                                <div className="space-y-2">
+                                    <Label htmlFor="deletePassword">Current Password</Label>
+                                    <Input
+                                        id="deletePassword"
+                                        type="password"
+                                        autoComplete="current-password"
+                                        {...register("password")}
+                                    />
+                                    {errors.password && (
+                                        <p className="text-xs text-destructive">
+                                            {errors.password.message}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel disabled={isPending}>
+                                        Cancel
+                                    </AlertDialogCancel>
+                                    <Button
+                                        type="submit"
+                                        variant="destructive"
+                                        disabled={isPending}
+                                    >
+                                        {isPending ? "Deleting..." : "Confirm Deletion"}
+                                    </Button>
+                                </AlertDialogFooter>
+                            </form>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
             </CardContent>
         </Card>
     );
