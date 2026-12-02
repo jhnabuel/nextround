@@ -2,7 +2,7 @@ import { apiClient } from "../lib/apiClient";
 import type { UserProfileResponse,
     UpdateProfileRequest,
     ChangePasswordRequest,
-    DeleteAccountRequest} from "../features/profile/types/profiles.types";
+    DeleteAccountRequest} from "../features/profile/types/profile.types";
 
 const PROFILE_BASE_URL = "/users/me";
 

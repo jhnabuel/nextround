@@ -7,7 +7,7 @@ import type {
     ChangePasswordRequest,
     DeleteAccountRequest,
     UpdateProfileRequest,
-} from "./profile.types";
+} from "../types/profile.types";
 import { useAuthStore } from "../../../store/useAuthStore";
 
 
