@@ -25,7 +25,7 @@ export default function DashboardPage() {
     } = useDashboardActivity(granularity);
 
 
-    const activityData = activityResponse?.data ?? [];{};
+    const activityData = activityResponse?.data ?? [];
 
     const isZeroState =
         !isStatsLoading && !isStatsError && stats?.totalApplications === 0;

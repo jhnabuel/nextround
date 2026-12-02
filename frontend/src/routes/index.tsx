@@ -6,7 +6,7 @@ import PublicRoute from "../components/auth/PublicRoute";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ApplicationsPage from "../features/applications/pages/ApplicationsPage";
-import ProfilePage from "../pages/ProfilePage";
+import ProfilePage from "../features/profile/pages/ProfilePage";
 import LoginPage from "../features/auth/pages/LoginPage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
 import CompanyPage from "../features/companies/pages/CompaniesPage"
