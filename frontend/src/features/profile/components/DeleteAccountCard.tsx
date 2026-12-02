@@ -19,7 +19,11 @@ import { getApiErrorMessage } from "@/lib/apiError";
 import { deleteAccountSchema, type DeleteAccountFormValues } from "../schemas/profile.schemas";
 import { useDeleteAccount } from "../hooks/useProfile";
 
-export function DeleteAccountCard() {
+interface DeleteAccountCardProps {
+    email: string;
+}
+
+export function DeleteAccountCard( { email }: DeleteAccountCardProps) {
     const [open, setOpen] = useState(false);
     const { mutate, isPending, error, reset: resetMutation } = useDeleteAccount();
 
@@ -80,6 +84,15 @@ export function DeleteAccountCard() {
                             </AlertDialogHeader>
 
                             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                                <input
+                                    type="text"
+                                    name="username"
+                                    autoComplete="username"
+                                    value={email}
+                                    readOnly
+                                    hidden
+                                />
+
                                 {error && (
                                     <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                                         {getApiErrorMessage(error, "Incorrect password.")}

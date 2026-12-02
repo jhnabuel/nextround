@@ -18,7 +18,12 @@ import { getApiErrorMessage } from "@/lib/apiError";
 import { changePasswordSchema, type ChangePasswordFormValues } from "../schemas/profile.schemas";
 import { useChangePassword } from "../hooks/useProfile";
 
-export function ChangePasswordCard() {
+interface ChangePasswordCardProps {
+    email: string;
+}
+
+
+export function ChangePasswordCard( { email }: ChangePasswordCardProps) {
     const [showPasswords, setShowPasswords] = useState(false);
     const { mutate, isPending, error, reset: resetMutation } = useChangePassword();
 
@@ -48,6 +53,14 @@ export function ChangePasswordCard() {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
+            <input
+                type="text"
+                name="username"
+                autoComplete="username"
+                value={email}
+                readOnly
+                hidden
+            />
             <Card>
                 <CardHeader>
                     <CardTitle>Change Password</CardTitle>

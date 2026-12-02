@@ -48,8 +48,8 @@ export default function ProfilePage() {
 
             <div className="space-y-6">
                 <ProfileDetailsCard profile={profile} />
-                <ChangePasswordCard />
-                <DeleteAccountCard />
+                <ChangePasswordCard email={profile.email}/>
+                <DeleteAccountCard email={profile.email}/>
             </div>
         </div>
     );
