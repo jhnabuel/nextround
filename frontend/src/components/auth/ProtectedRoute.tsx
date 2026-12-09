@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { useAuth } from "../../context/useAuth";
+import { useAuthStore } from "../../store/useAuthStore";
 
 interface ProtectedRouteProps {
     children?: React.ReactNode;
@@ -8,7 +8,7 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
-    const { isAuthenticated, isLoading } = useAuth();
+    const { isAuthenticated, isLoading } = useAuthStore();
     const location = useLocation();
 
     // 1. Hold redirect while initial /users/me verification is pending

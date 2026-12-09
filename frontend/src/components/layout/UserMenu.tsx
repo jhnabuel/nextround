@@ -1,14 +1,14 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LogOut, User, ChevronDown } from "lucide-react";
-import { useAuth } from "../../context/useAuth";
+import { useAuthStore } from "../../store/useAuthStore";
 
 interface UserMenuProps {
     onSignOut?: () => void;
 }
 
 export function UserMenu({ onSignOut }: UserMenuProps) {
-    const { user, logout } = useAuth();
+    const { user, logout } = useAuthStore();
     const navigate = useNavigate();
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);

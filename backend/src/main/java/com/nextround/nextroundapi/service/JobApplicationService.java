@@ -1,10 +1,8 @@
 package com.nextround.nextroundapi.service;
 
 
-import com.nextround.nextroundapi.dtos.CompanyResponse;
 import com.nextround.nextroundapi.dtos.JobApplicationRequest;
 import com.nextround.nextroundapi.dtos.JobApplicationResponse;
-import com.nextround.nextroundapi.dtos.UserResponse;
 import com.nextround.nextroundapi.entity.Company;
 import com.nextround.nextroundapi.entity.JobApplication;
 import com.nextround.nextroundapi.entity.User;
@@ -12,22 +10,14 @@ import com.nextround.nextroundapi.enums.ApplicationStatus;
 import com.nextround.nextroundapi.enums.WorkLocationType;
 import com.nextround.nextroundapi.exception.InvalidSalaryRangeException;
 import com.nextround.nextroundapi.exception.ResourceNotFoundException;
-import com.nextround.nextroundapi.exception.UnauthorizedException;
-import com.nextround.nextroundapi.exception.UsernameNotFoundException;
 import com.nextround.nextroundapi.mapper.JobApplicationMapper;
-import com.nextround.nextroundapi.repository.CompanyRepository;
 import com.nextround.nextroundapi.repository.JobApplicationRepository;
-import com.nextround.nextroundapi.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional

@@ -1,7 +1,7 @@
 package com.nextround.nextroundapi.exception;
 
-public class UsernameNotFoundException extends RuntimeException {
-    public UsernameNotFoundException(String message) {
+public class UserNotFoundException extends RuntimeException {
+    public UserNotFoundException(String message) {
         super(message);
     }
 }

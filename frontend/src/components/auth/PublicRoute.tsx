@@ -1,13 +1,13 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { useAuth } from "../../context/useAuth";
+import { useAuthStore } from "../../store/useAuthStore";
 
 interface PublicRouteProps {
     children?: React.ReactNode;
 }
 
 export function PublicRoute({ children }: PublicRouteProps) {
-    const { isAuthenticated, isLoading } = useAuth();
+    const { isAuthenticated, isLoading } = useAuthStore();
     const location = useLocation();
 
     // 1. Hold redirect while initial session check is pending

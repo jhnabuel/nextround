@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Check, ChevronsUpDown, Plus, Loader2 } from "lucide-react";
-import { useCompanies } from "../api/useCompanies";
+import { useCompanies } from "../hooks/useCompanies";
 import { useDebounce } from "../../../hooks/useDebounce";
 
 interface CompanyComboboxProps {
