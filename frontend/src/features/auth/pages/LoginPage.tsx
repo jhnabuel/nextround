@@ -2,13 +2,13 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { Loader2, AlertCircle, ArrowRight } from "lucide-react";
-import { useAuth } from "../../../context/useAuth";
+import { useAuthStore } from "../../../store/useAuthStore";
 import type { LoginRequest } from "../types/auth.types";
 import { toast } from "sonner";
 import { isAxiosError } from "axios";
 
 export function LoginPage() {
-    const { login } = useAuth();
+    const { login } = useAuthStore();
     const navigate = useNavigate();
     const location = useLocation();
     const [errorMessage, setErrorMessage] = useState<string | null>(null);

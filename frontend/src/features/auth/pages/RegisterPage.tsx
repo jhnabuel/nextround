@@ -3,12 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Loader2, AlertCircle, ArrowRight } from "lucide-react";
-import { useAuth } from "../../../context/useAuth";
+import { useAuthStore } from "../../../store/useAuthStore";
 import type { RegisterRequest } from "../types/auth.types";
 import { isAxiosError } from "axios";
 
 export function RegisterPage() {
-    const { register: registerUser } = useAuth();
+    const { register: registerUser } = useAuthStore();
     const navigate = useNavigate();
     const [serverError, setServerError] = useState<string | null>(null);
 
