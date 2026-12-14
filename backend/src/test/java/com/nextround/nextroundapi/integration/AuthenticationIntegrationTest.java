@@ -186,8 +186,8 @@ public class AuthenticationIntegrationTest extends BaseIntegrationTest {
         ));
 
         String token = jwtService.generateToken(user);
-        String tamperedToken = token.substring(0, token.length() - 1)
-                + (token.endsWith("a") ? "b" : "a");
+        String[] parts = token.split("\\.");
+        String tamperedToken = parts[0] + "." + parts[1] + "." + "A".repeat(parts[2].length());
 
         mockMvc.perform(get("/api/v1/applications")
                         .header("Authorization", "Bearer " + tamperedToken))

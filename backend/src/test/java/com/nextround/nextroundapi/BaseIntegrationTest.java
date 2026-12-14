@@ -10,14 +10,14 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.containers.PostgreSQLContainer;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 public class BaseIntegrationTest {
@@ -25,8 +25,8 @@ public class BaseIntegrationTest {
 
     protected final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-    protected static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:16-alpine")
+    protected static final PostgreSQLContainer postgres =
+            new PostgreSQLContainer("postgres:18-alpine")
                     .withDatabaseName("nexround_test")
                     .withUsername("test_user")
                     .withPassword("test_password");
@@ -41,16 +41,9 @@ public class BaseIntegrationTest {
     @BeforeEach
     void cleanDatabase() {
         jdbcTemplate.execute(
-                "TRUNCATE TABLE job_applications, companies, users RESTART IDENTITY CASCADE"
-        );
+                "TRUNCATE TABLE interview_stages, job_applications, companies, users RESTART IDENTITY CASCADE");
     }
 
-    @BeforeEach
-    void ensureCaseInsensitiveIndex() {
-        jdbcTemplate.execute(
-                "CREATE UNIQUE INDEX IF NOT EXISTS uk_companies_user_name_ci " +
-                        "ON companies (user_id, lower(company_name))");
-    }
 
     @DynamicPropertySource
     static void dynamicProperties(DynamicPropertyRegistry registry){
