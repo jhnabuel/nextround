@@ -5,11 +5,16 @@ import com.nextround.nextroundapi.dtos.InterviewStageResponse;
 import com.nextround.nextroundapi.entity.User;
 import com.nextround.nextroundapi.service.InterviewStageService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -26,6 +31,30 @@ public class InterviewStageController {
                                                          @Valid @RequestBody InterviewStageRequest request,
                                                          @AuthenticationPrincipal User currentUser){
         return new ResponseEntity<>(interviewStageService.createInterviewStage(applicationId, request, currentUser), HttpStatus.CREATED);
+    }
+
+    @GetMapping("/applications/{applicationId}/stages")
+    public ResponseEntity<List<InterviewStageResponse>> getByApplication(
+            @PathVariable UUID applicationId,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(
+                interviewStageService.getStagesForApplication(applicationId, currentUser));
+    }
+
+    @GetMapping("/companies/{companyId}/stages")
+    public ResponseEntity<Page<InterviewStageResponse>> getByCompany(
+            @PathVariable UUID companyId,
+            @AuthenticationPrincipal User currentUser,
+            @PageableDefault(size = 15, sort = "scheduledAt", direction = Sort.Direction.ASC) Pageable pageable) {
+        return ResponseEntity.ok(
+                interviewStageService.getStagesForCompany(companyId, currentUser, pageable));
+    }
+
+    @GetMapping("/stages/{id}")
+    public ResponseEntity<InterviewStageResponse> getById(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(interviewStageService.getInterviewStageById(id, currentUser));
     }
 
     @PutMapping("/stages/{id}")
