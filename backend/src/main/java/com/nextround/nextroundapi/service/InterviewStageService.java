@@ -12,9 +12,12 @@ import com.nextround.nextroundapi.mapper.InterviewStageMapper;
 import com.nextround.nextroundapi.repository.CompanyRepository;
 import com.nextround.nextroundapi.repository.InterviewStageRepository;
 import com.nextround.nextroundapi.repository.JobApplicationRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -44,6 +47,29 @@ public class InterviewStageService {
 
     private JobApplication getOwnedApplication(UUID applicationId, User user){
         return jobApplicationRepository.findByIdAndUserId(applicationId, user.getId()).orElseThrow(() -> new ResourceNotFoundException("Job application not found with id: " + applicationId));
+    }
+
+    @Transactional(readOnly = true)
+    public InterviewStageResponse getInterviewStageById(UUID id, User user){
+        return InterviewStageMapper.toDto(getOwnedStage(id, user));
+    }
+
+    @Transactional(readOnly = true)
+    public List<InterviewStageResponse> getStagesForApplication(UUID applicationId, User user) {
+        getOwnedApplication(applicationId, user); // 404 if not yours
+        return interviewStageRepository
+                .findByJobApplicationIdAndUserIdOrderByScheduledAtAscCreatedAtAsc(applicationId, user.getId())
+                .stream().map(InterviewStageMapper::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<InterviewStageResponse> getStagesForCompany(UUID companyId, User user, Pageable pageable) {
+        if (!companyRepository.existsByIdAndUserId(companyId, user.getId())) {
+            throw new ResourceNotFoundException("Company with id: " + companyId + " does not exist.");
+        }
+        return interviewStageRepository
+                .findByJobApplicationCompanyIdAndUserId(companyId, user.getId(), pageable)
+                .map(InterviewStageMapper::toDto);
     }
 
     public InterviewStageResponse createInterviewStage(UUID applicationId, InterviewStageRequest request, User user){
