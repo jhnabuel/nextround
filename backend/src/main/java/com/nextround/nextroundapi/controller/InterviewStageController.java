@@ -3,6 +3,7 @@ package com.nextround.nextroundapi.controller;
 import com.nextround.nextroundapi.dtos.InterviewStageRequest;
 import com.nextround.nextroundapi.dtos.InterviewStageResponse;
 import com.nextround.nextroundapi.entity.User;
+import com.nextround.nextroundapi.enums.StageStatus;
 import com.nextround.nextroundapi.service.InterviewStageService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -55,6 +56,14 @@ public class InterviewStageController {
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(interviewStageService.getInterviewStageById(id, currentUser));
+    }
+
+    @GetMapping("/stages")
+    public ResponseEntity<Page<InterviewStageResponse>> getAll(@RequestParam(required = false) StageStatus status,
+                                                               @RequestParam(defaultValue = "false") boolean upcoming,
+                                                               @AuthenticationPrincipal User currentUser,
+                                                               @PageableDefault(size = 15, sort = "scheduledAt", direction = Sort.Direction.ASC) Pageable pageable){
+        return ResponseEntity.ok(interviewStageService.getAllStages(status, upcoming, currentUser, pageable));
     }
 
     @PutMapping("/stages/{id}")

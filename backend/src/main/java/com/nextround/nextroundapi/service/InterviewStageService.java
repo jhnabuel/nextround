@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -60,6 +61,22 @@ public class InterviewStageService {
         return interviewStageRepository
                 .findByJobApplicationIdAndUserIdOrderByScheduledAtAscCreatedAtAsc(applicationId, user.getId())
                 .stream().map(InterviewStageMapper::toDto).toList();
+    }
+
+
+    @Transactional(readOnly = true)
+    public Page<InterviewStageResponse> getAllStages(StageStatus status, boolean upcomingOnly, User user, Pageable pageable){
+        UUID userId = user.getId();
+        Page<InterviewStage> page;
+        if(upcomingOnly){
+            page = interviewStageRepository.findByUserIdAndScheduledAtGreaterThanEqual(userId, Instant.now(), pageable);
+        } else if(status != null){
+            page = interviewStageRepository.findByUserIdAndStatus(userId, status, pageable);
+        } else{
+            page = interviewStageRepository.findByUserId(userId, pageable);
+        }
+
+        return page.map(InterviewStageMapper::toDto);
     }
 
     @Transactional(readOnly = true)
