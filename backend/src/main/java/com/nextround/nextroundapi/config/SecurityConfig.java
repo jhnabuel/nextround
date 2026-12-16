@@ -70,6 +70,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/applications/**").authenticated()
                         .requestMatchers("/api/v1/companies/**").authenticated()
                         .requestMatchers("/api/v1/dashboard/**").authenticated()
+                        .requestMatchers("/api/v1/interview-stages/**").authenticated()
                         // 5. Default-deny
                         .anyRequest().denyAll()
                 )

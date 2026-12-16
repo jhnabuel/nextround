@@ -51,14 +51,14 @@ public class InterviewStageController {
                 interviewStageService.getStagesForCompany(companyId, currentUser, pageable));
     }
 
-    @GetMapping("/stages/{id}")
+    @GetMapping("/interview-stages/{id}")
     public ResponseEntity<InterviewStageResponse> getById(
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(interviewStageService.getInterviewStageById(id, currentUser));
     }
 
-    @GetMapping("/stages")
+    @GetMapping("/interview-stages")
     public ResponseEntity<Page<InterviewStageResponse>> getAll(@RequestParam(required = false) StageStatus status,
                                                                @RequestParam(defaultValue = "false") boolean upcoming,
                                                                @AuthenticationPrincipal User currentUser,
@@ -66,7 +66,7 @@ public class InterviewStageController {
         return ResponseEntity.ok(interviewStageService.getAllStages(status, upcoming, currentUser, pageable));
     }
 
-    @PutMapping("/stages/{id}")
+    @PutMapping("/interview-stages/{id}")
     public ResponseEntity<InterviewStageResponse> update(
             @PathVariable UUID id,
             @Valid @RequestBody InterviewStageRequest request,
@@ -74,7 +74,7 @@ public class InterviewStageController {
         return ResponseEntity.ok(interviewStageService.editInterviewStage(id, request, currentUser));
     }
 
-    @DeleteMapping("/stages/{id}")
+    @DeleteMapping("/interview-stages/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
