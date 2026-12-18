@@ -171,6 +171,28 @@ public class InterviewStageServiceTest {
             verify(interviewStageRepository, never()).save(any());
 
         }
+
+        @Test
+        @DisplayName("Should convert blank optional strings to null on create")
+        void createInterviewStage_BlankStrings_BecomeNull() {
+            InterviewStageRequest request = new InterviewStageRequest(
+                    StageType.TECHNICAL, "   ", null, null, "   ", "   ");
+
+            when(jobApplicationRepository.findByIdAndUserId(applicationId, currentUserId))
+                    .thenReturn(Optional.of(sampleApplication));
+            when(interviewStageRepository.save(any(InterviewStage.class)))
+                    .thenAnswer(inv -> inv.getArgument(0));
+
+            interviewStageService.createInterviewStage(applicationId, request, currentUser);
+
+            ArgumentCaptor<InterviewStage> captor = ArgumentCaptor.forClass(InterviewStage.class);
+            verify(interviewStageRepository).save(captor.capture());
+            InterviewStage saved = captor.getValue();
+
+            assertThat(saved.getLabel()).isNull();
+            assertThat(saved.getMeetingLink()).isNull();
+            assertThat(saved.getFeedback()).isNull();
+        }
     }
 
     @Nested
@@ -246,13 +268,28 @@ public class InterviewStageServiceTest {
                     eq(currentUserId), any(Instant.class), eq(pageable)))
                     .thenReturn(new PageImpl<>(List.of(sampleStage), pageable, 1));
 
-            interviewStageService.getAllStages(null,false, currentUser, pageable);
+            interviewStageService.getAllStages(null,true, currentUser, pageable);
 
             ArgumentCaptor<Instant> fromCaptor = ArgumentCaptor.forClass(Instant.class);
             verify(interviewStageRepository).findByUserIdAndScheduledAtGreaterThanEqual(
                     eq(currentUserId), fromCaptor.capture(), eq(pageable));
             assertThat(fromCaptor.getValue()).isCloseTo(Instant.now(), within(5, ChronoUnit.SECONDS));
             verify(interviewStageRepository, never()).findByUserId(any(), any());
+        }
+
+        @Test
+        @DisplayName("Should page the user's stages filtered by status")
+        void getInterviewStage_ByStatus(){
+            when(interviewStageRepository.findByUserIdAndStatus(currentUserId, StageStatus.COMPLETED, pageable)).thenReturn(new PageImpl<>(List.of(sampleStage), pageable, 1));
+
+            Page<InterviewStageResponse> result =
+                    interviewStageService.getAllStages(StageStatus.COMPLETED, false, currentUser, pageable);
+
+            assertThat(result.getContent()).hasSize(1);
+            assertThat(result.getContent().getFirst().status()).isEqualTo(StageStatus.COMPLETED);
+            verify(interviewStageRepository, never()).findByUserId(any(), any());
+            verify(interviewStageRepository, never())
+                    .findByUserIdAndScheduledAtGreaterThanEqual(any(), any(), any());
         }
 
         @Test
@@ -263,6 +300,31 @@ public class InterviewStageServiceTest {
             assertThrows(ResourceNotFoundException.class, () -> interviewStageService.getInterviewStageById(stageId, currentUser));
 
             verifyNoMoreInteractions(interviewStageRepository);
+        }
+
+        @Test
+        @DisplayName("Should throw not found when listing stages of an application the user does not own")
+        void getStagesForApplication_ApplicationNotOwned_ThrowsNotFound() {
+            when(jobApplicationRepository.findByIdAndUserId(applicationId, currentUserId))
+                    .thenReturn(Optional.empty());
+
+            assertThrows(ResourceNotFoundException.class,
+                    () -> interviewStageService.getStagesForApplication(applicationId, currentUser));
+
+            verify(interviewStageRepository, never())
+                    .findByJobApplicationIdAndUserIdOrderByScheduledAtAscCreatedAtAsc(any(), any());
+        }
+
+        @Test
+        @DisplayName("Should throw not found when listing stages of a company the user does not own")
+        void getStagesForCompany_CompanyNotOwned_ThrowsNotFound() {
+            when(companyRepository.existsByIdAndUserId(companyId, currentUserId)).thenReturn(false);
+
+            assertThrows(ResourceNotFoundException.class,
+                    () -> interviewStageService.getStagesForCompany(companyId, currentUser, pageable));
+
+            verify(interviewStageRepository, never())
+                    .findByJobApplicationCompanyIdAndUserId(any(), any(), any());
         }
     }
 
@@ -313,6 +375,21 @@ public class InterviewStageServiceTest {
 
         }
 
+        @Test
+        @DisplayName("Should apply the default status when the edit request omits it")
+        void editInterviewStage_NullStatus_AppliesDefault() {
+            sampleStage.setStatus(StageStatus.COMPLETED);
+            InterviewStageRequest request = new InterviewStageRequest(
+                    StageType.BEHAVIORAL, "Canva Behavioral Interview", scheduledAt,
+                    null, null, null);
+
+            when(interviewStageRepository.findByIdAndUserId(stageId, currentUserId))
+                    .thenReturn(Optional.of(sampleStage));
+
+            interviewStageService.editInterviewStage(stageId, request, currentUser);
+
+            assertThat(sampleStage.getStatus()).isEqualTo(StageStatus.SCHEDULED);
+        }
 
     }
 
