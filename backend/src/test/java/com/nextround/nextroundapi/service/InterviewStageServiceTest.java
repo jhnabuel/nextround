@@ -308,8 +308,8 @@ public class InterviewStageServiceTest {
                     () -> interviewStageService.editInterviewStage(stageId, request, currentUser));
 
             verify(interviewStageRepository, never()).save(any());
-            assertThat(sampleStage.getStageType()).isEqualTo(StageType.FINAL);
-            assertThat(sampleStage.getLabel()).isEqualTo("Final with CTO");
+            assertThat(sampleStage.getStageType()).isEqualTo(StageType.BEHAVIORAL);
+            assertThat(sampleStage.getLabel()).isEqualTo("Canva Behavioral Interview");
 
         }
 
@@ -329,6 +329,16 @@ public class InterviewStageServiceTest {
             interviewStageService.deleteInterviewStage(stageId, currentUser);
 
             verify(interviewStageRepository).delete(sampleStage);
+        }
+
+        @Test
+        @DisplayName("Should not delete the stage not owned by the user")
+        void deleteInterviewStage_StageNotOwned_ThrowsException(){
+            when(interviewStageRepository.findByIdAndUserId(stageId, currentUserId)).thenReturn(Optional.empty());
+
+            assertThrows(ResourceNotFoundException.class, () -> interviewStageService.deleteInterviewStage(stageId, currentUser));
+
+            verify(interviewStageRepository, never()).delete(any());
         }
     }
 }
