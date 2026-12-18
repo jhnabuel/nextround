@@ -294,6 +294,25 @@ public class InterviewStageServiceTest {
             verify(interviewStageRepository, never()).save(any());
         }
 
+        @Test
+        @DisplayName("Should throw not found when editing a stage the user does not own")
+        void editInterviewStage_StageNotOwned_ThrowsNotFound(){
+            Instant newTime = scheduledAt.plus(1, ChronoUnit.DAYS);
+            InterviewStageRequest request = new InterviewStageRequest(
+                    StageType.FINAL, "Final with CTO", newTime,
+                    StageStatus.COMPLETED, "https://zoom.us/j/123", "Went well, asked about scaling");
+
+            when(interviewStageRepository.findByIdAndUserId(stageId, currentUserId)).thenReturn(Optional.empty());
+
+            assertThrows(ResourceNotFoundException.class,
+                    () -> interviewStageService.editInterviewStage(stageId, request, currentUser));
+
+            verify(interviewStageRepository, never()).save(any());
+            assertThat(sampleStage.getStageType()).isEqualTo(StageType.FINAL);
+            assertThat(sampleStage.getLabel()).isEqualTo("Final with CTO");
+
+        }
+
 
     }
 
