@@ -280,6 +280,7 @@ public class InterviewStageServiceTest {
         @Test
         @DisplayName("Should page the user's stages filtered by status")
         void getInterviewStage_ByStatus(){
+            sampleStage.setStatus(StageStatus.COMPLETED);
             when(interviewStageRepository.findByUserIdAndStatus(currentUserId, StageStatus.COMPLETED, pageable)).thenReturn(new PageImpl<>(List.of(sampleStage), pageable, 1));
 
             Page<InterviewStageResponse> result =
